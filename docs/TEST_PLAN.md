@@ -188,3 +188,11 @@ Kiểm tra sự thay đổi trạng thái khi người dùng thực hiện các 
 - Đảm bảo các chức năng quan trọng hoạt động đúng theo thiết kế.
 - Có bộ Test Case phục vụ kiểm thử và ghi nhận kết quả.
 - Sử dụng AI hỗ trợ quá trình thiết kế và phân tích kiểm thử.
+
+## 9. KIỂM THỬ TỰ ĐỘNG & CI/CD (AUTOMATION TEST & GITHUB ACTIONS)
+
+| Giai đoạn | Công cụ / Framework | Vị trí mã nguồn | Kết quả đạt được |
+|---|---|---|---|
+| **Y3 — Unit Test tầng Servlet** | JUnit 5 + Mockito (`@ParameterizedTest`, `@CsvSource`, `assertThrows`) | `src/test/java/nhom3/Servlet/` & `src/test/java/com/poly/sof309/controllers/` | `mvn test` — **26/26 Pass** |
+| **Y4 — UI Automation (POM + TestNG)** | Selenium WebDriver 4.20 + Page Object Model + TestNG 7.10.2 (`groups="smoke"`, `dependsOnMethods`, `@DataProvider`, `ITestListener`) | `src/test/java/com/poly/sof309/ui/` & `testng.xml` | `mvn test -Ptestng` — **10/10 Pass** |
+| **Y5 — CI/CD Headless** | GitHub Actions (`.github/workflows/test.yml`), JDK 25, Chrome Headless | `.github/workflows/test.yml` | Tự động chạy test & upload Artifacts (`target/surefire-reports/`, `screenshots/`) |

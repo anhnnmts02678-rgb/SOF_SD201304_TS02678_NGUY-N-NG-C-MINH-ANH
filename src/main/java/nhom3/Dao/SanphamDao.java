@@ -160,30 +160,21 @@ public class SanphamDao {
     // Thêm sản phẩm
     // ===========================
     public boolean insert(Sanpham sp) {
-
-        Transaction tx = null;
-
         try (Session session = HibernateUtils.getSessionFactory().openSession()) {
-
-            tx = session.beginTransaction();
-
-            session.persist(sp);
-
-            session.flush();
-
-            tx.commit();
-
-            return true;
-
-        } catch (Exception e) {
-
-            if (tx != null && tx.isActive()) {
-                tx.rollback();
+            Transaction tx = null;
+            try {
+                tx = session.beginTransaction();
+                session.persist(sp);
+                session.flush();
+                tx.commit();
+                return true;
+            } catch (Exception e) {
+                if (tx != null && tx.isActive()) {
+                    tx.rollback();
+                }
+                e.printStackTrace();
+                return false;
             }
-
-            e.printStackTrace();
-
-            return false;
         }
     }
 

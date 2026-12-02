@@ -1,54 +1,72 @@
 package com.poly.sof309.ui.tests;
 
 import com.poly.sof309.ui.pages.LoginPage;
-import org.junit.jupiter.api.*;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.chrome.ChromeDriver;
-import org.openqa.selenium.chrome.ChromeOptions;
-import java.time.Duration;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
 /**
- * =========================================================================
- * [Y4] KỊCH BẢN CHẠY SELENIUM TEST TRÊN TRÌNH DUYỆT THỰC TẾ
- * Hỗ trợ cả chế độ có giao diện (Local) và chế độ Headless (GitHub Actions).
- * =========================================================================
+ * [Y4 - P2] Kịch bản TestNG + Selenium POM kiểm thử chức năng Đăng nhập (login.jsp).
  */
-public class LoginTest {
-    private WebDriver driver;
-    private LoginPage loginPage;
-    private final String BASE_URL = "http://localhost:8080/login"; // URL web của sinh viên
+public class LoginTest extends BaseUiTest {
 
-    @BeforeEach
-    public void setUp() {
-        ChromeOptions options = new ChromeOptions();
-        // Kiểm tra nếu đang chạy trên CI/CD GitHub Actions thì tự bật Headless
-        if (Boolean.parseBoolean(System.getenv("CI"))) {
-            options.addArguments("--headless=new");
-            options.addArguments("--no-sandbox");
-            options.addArguments("--disable-dev-shm-usage");
-        }
-        
-        driver = new ChromeDriver(options);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(5));
-        driver.manage().window().maximize();
+    private LoginPage loginPage;
+
+    @BeforeMethod(alwaysRun = true)
+    public void initPage() {
         loginPage = new LoginPage(driver);
     }
 
-    @AfterEach
-    public void tearDown() {
-        if (driver != null) {
-            driver.quit();
+    @Test(groups = {"smoke"}, description = "Đăng nhập thất bại khi sai tài khoản hoặc mật khẩu")
+    public void testLoginInvalidCredentialsUI() {
+        loginPage.open(baseUrl + "/login.jsp");
+        loginPage.login("khongtontai@example.com", "wrongpass123");
+
+        String error = loginPage.getErrorMessage();
+        Assert.assertFalse(error.isBlank(), "Phải hiển thị thông báo lỗi trên trang đăng nhập");
+    }
+
+    @Test(groups = {"smoke"}, description = "Đăng nhập thành công với tài khoản hợp lệ")
+    public void testLoginSuccessUI() {
+        String username = System.getProperty("testUser", "admin@gmail.com");
+        String password = System.getProperty("testPass", "123456");
+
+        loginPage.open(baseUrl + "/login.jsp");
+        loginPage.login(username, password);
+
+        String currentUrl = driver.getCurrentUrl();
+        Assert.assertTrue(
+                currentUrl.contains("index.jsp"),
+                "Sau khi đăng nhập thành công phải chuyển hướng về trang chủ/quản trị, thực tế: " + currentUrl
+        );
+    }
+
+    @DataProvider(name = "loginAccounts")
+    public Object[][] provideLoginAccounts() {
+        return new Object[][]{
+                {"admin@gmail.com", "123456", true},
+                {"employee1@gmail.com", "123456", true},
+                {"sai_tai_khoan@gmail.com", "123456", false},
+                {"admin@gmail.com", "sai_mat_khau", false}
+        };
+    }
+
+    @Test(dataProvider = "loginAccounts", groups = {"regression"},
+            description = "Data-Driven: kiểm thử đăng nhập lặp nhiều tài khoản")
+    public void testLoginDataDrivenUI(String username, String password, boolean expectedSuccess) {
+        loginPage.open(baseUrl + "/login.jsp");
+        loginPage.login(username, password);
+
+        if (expectedSuccess) {
+            String currentUrl = driver.getCurrentUrl();
+            Assert.assertTrue(
+                    currentUrl.contains("index.jsp"),
+                    "Tài khoản hợp lệ phải chuyển về index.jsp, thực tế: " + currentUrl
+            );
+        } else {
+            String error = loginPage.getErrorMessage();
+            Assert.assertFalse(error.isBlank(), "Tài khoản sai phải hiển thị thông báo lỗi");
         }
     }
-
-    @Test
-    @DisplayName("Test giao diện đăng nhập thành công")
-    @Disabled("Bỏ comment @Disabled khi đã khởi động web ở local để chạy thật")
-    public void testLoginSuccessUI() {
-        driver.get(BASE_URL);
-        loginPage.login("admin", "123");
-        Assertions.assertTrue(driver.getCurrentUrl().contains("/home") || driver.getCurrentUrl().contains("/dashboard"),
-                "Sau khi đăng nhập thành công phải chuyển về trang chủ");
-    }
 }
-

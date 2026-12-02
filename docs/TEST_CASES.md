@@ -408,3 +408,25 @@ Tài liệu Test Case được xây dựng dựa trên 4 kỹ thuật thiết k�
 Các trường hợp kiểm thử tập trung vào những nghiệp vụ chính của website như tài khoản, sản phẩm, giỏ hàng, đặt hàng, đánh giá và quản lý đơn hàng.
 
 Kết quả kiểm thử sẽ được cập nhật sau khi thực hiện trên môi trường thực tế. Những trường hợp chưa thực hiện được giữ trạng thái Not Run.
+
+# 7. Ánh xạ Test Case sang Kiểm thử Tự động (JUnit 5 & Selenium/TestNG)
+
+## 7.1. Unit Test từng phương thức (chưa cần Frontend) — JUnit 5 + Mockito (`mvn test`)
+
+| File Test | Phương thức / Servlet được kiểm thử | Test Case liên quan trong tài liệu | Kết quả |
+|---|---|---|---|
+| `src/test/java/nhom3/Servlet/LoginServletTest.java` | `LoginServlet.doPost()` | `EP-LOGIN-04`, `EP-LOGIN-05` (dùng `@ParameterizedTest` + `@CsvSource`) | Pass (3/3) |
+| `src/test/java/nhom3/Servlet/RegisterServletTest.java` | `RegisterServlet.doPost()` | `EP-REG-01`, `EP-REG-02`, `EP-REG-03`, `EP-REG-04`, `EP-REG-05` | Pass (6/6) |
+| `src/test/java/nhom3/Servlet/CartServletTest.java` | `CartServlet.doGet()` | `EP-CART-01`, `EP-CART-02` | Pass (1/1) |
+| `src/test/java/nhom3/Servlet/UpdateCartServlet.java` | `UpdateCartServlet.doPost()` | `EP-CART-03`, `EP-CART-05`, `EP-CART-06` (`@ParameterizedTest`) | Pass (10/10) |
+| `src/test/java/nhom3/Servlet/RemoveCartServletTest.java` | `RemoveCartServlet.doGet()` | Xóa sản phẩm khỏi giỏ hàng (hợp lệ, chưa đăng nhập, lỗi tham số) | Pass (4/4) |
+| `src/test/java/com/poly/sof309/controllers/SampleControllerTest.java` | Kiểm thử mẫu controller & `assertThrows()` | Kiểm thử mẫu khung Y3 | Pass (2/2) |
+
+## 7.2. Kiểm thử tích hợp & Giao diện End-to-End — Selenium POM + TestNG (`mvn test -Ptestng`)
+
+| File Test | Page Object sử dụng | Test Case & Kịch bản thực tế | Kết quả |
+|---|---|---|---|
+| `src/test/java/com/poly/sof309/ui/tests/LoginTest.java` | `LoginPage.java` | `EP-LOGIN-01`..`EP-LOGIN-05`: Smoke test (`testLoginInvalidCredentialsUI`, `testLoginSuccessUI`) + `@DataProvider` lặp 4 tài khoản (`testLoginDataDrivenUI`) | Pass (6/6) |
+| `src/test/java/com/poly/sof309/ui/tests/RegisterTest.java` | `RegisterPage.java` | `EP-REG-01`, `EP-REG-02`: Mật khẩu xác nhận không khớp + Đăng ký hợp lệ chuyển sang `verify-register-otp.jsp` | Pass (2/2) |
+| `src/test/java/com/poly/sof309/ui/tests/CrudTest.java` | `LoginPage.java`, `CrudPage.java` | `testStaffLoginBeforeCrud` (`smoke`) → `testProductCrudFlowUI` (`dependsOnMethods`): Thêm, Tìm kiếm, Sửa, Xóa sản phẩm trên `EmployeeSanphamServlet` | Pass (2/2) |
+| `src/test/java/com/poly/sof309/ui/listeners/ScreenshotListener.java` | `BaseUiTest.java` | `ITestListener.onTestFailure()`: Tự động chụp ảnh màn hình Chrome vào `screenshots/` khi có test fail | Đã tích hợp |

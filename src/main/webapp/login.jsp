@@ -279,13 +279,16 @@ margin-bottom:35px;
 }
 
 .error{
+    text-align:center;
+    color:red;
+    margin-bottom:20px;
+}
 
-text-align:center;
-
-color:red;
-
-margin-bottom:20px;
-
+.field-error{
+    color:red;
+    font-size:13px;
+    margin-top:7px;
+    min-height:16px;
 }
 
 .form-group{
